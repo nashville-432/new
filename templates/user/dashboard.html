@@ -1,0 +1,138 @@
+{% extends "base.html" %}
+{% block title %}My Dashboard{% endblock %}
+{% block extra_css %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}" />
+{% endblock %}
+
+{% block content %}
+<div class="page-wrapper">
+
+  {% if current_user.is_blacklisted() %}
+    <div class="suspended-banner">
+      <i class="bi bi-exclamation-triangle-fill me-2"></i>
+      Your account has been suspended. You cannot make new bookings. Contact the administrator.
+    </div>
+  {% endif %}
+
+  <div class="d-flex align-items-center justify-content-between mb-4">
+    <div>
+      <h2 class="section-title mb-0">Welcome, {{ current_user.name }}! 👋</h2>
+      <p class="text-muted mb-0" style="font-size:0.9rem;">Ready for your next adventure?</p>
+    </div>
+    <a href="{{ url_for('user.browse_treks') }}" class="btn-primary-custom">
+      <i class="bi bi-search me-1"></i>Browse Treks
+    </a>
+  </div>
+
+  <!-- Stat Cards -->
+  <div class="row g-3 mb-4">
+    <div class="col-6 col-md-4">
+      <div class="stat-card">
+        <div class="stat-icon user-purple"><i class="bi bi-journal-check"></i></div>
+        <div class="stat-info">
+          <div class="stat-number">{{ total_booked }}</div>
+          <div class="stat-label">Active Bookings</div>
+        </div>
+      </div>
+    </div>
+    <div class="col-6 col-md-4">
+      <div class="stat-card">
+        <div class="stat-icon user-green"><i class="bi bi-trophy"></i></div>
+        <div class="stat-info">
+          <div class="stat-number">{{ total_completed }}</div>
+          <div class="stat-label">Treks Completed</div>
+        </div>
+      </div>
+    </div>
+    <div class="col-6 col-md-4">
+      <div class="stat-card">
+        <div class="stat-icon user-blue"><i class="bi bi-map"></i></div>
+        <div class="stat-info">
+          <div class="stat-number">{{ open_treks|length }}</div>
+          <div class="stat-label">Open Treks</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-4">
+
+    <div class="col-lg-7">
+      <div class="table-card">
+        <div class="table-header">
+          <h5><i class="bi bi-map me-2"></i>Available Treks</h5>
+          <a href="{{ url_for('user.browse_treks') }}" class="btn-outline-custom" style="font-size:0.82rem;">
+            Browse All →
+          </a>
+        </div>
+        {% if open_treks %}
+          <div class="row g-3 p-3">
+            {% for trek in open_treks %}
+            <div class="col-12">
+              <div class="d-flex justify-content-between align-items-center p-2 rounded"
+                   style="background:#f8f9fa; border:1px solid #e9ecef;">
+                <div>
+                  <strong style="color:var(--primary-dark);">{{ trek.name }}</strong>
+                  <div class="text-muted" style="font-size:0.82rem;">
+                    <i class="bi bi-geo-alt me-1"></i>{{ trek.location }} &nbsp;·&nbsp;
+                    <span class="badge-status badge-{{ trek.difficulty.lower() }}">{{ trek.difficulty }}</span>
+                    &nbsp;·&nbsp; {{ trek.duration_days }} days
+                  </div>
+                </div>
+                <div class="text-end">
+                  <div class="text-muted" style="font-size:0.8rem;">{{ trek.available_slots }} slots left</div>
+                  <a href="{{ url_for('user.trek_detail', trek_id=trek.id) }}"
+                     class="btn-primary-custom mt-1" style="font-size:0.8rem; padding:0.25rem 0.65rem;">
+                    Book Now
+                  </a>
+                </div>
+              </div>
+            </div>
+            {% endfor %}
+          </div>
+        {% else %}
+          <div class="text-center py-4 text-muted">
+            <i class="bi bi-map" style="font-size:2rem;"></i>
+            <p class="mt-2">No open treks right now. Check back soon!</p>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="col-lg-5">
+      <div class="table-card">
+        <div class="table-header">
+          <h5><i class="bi bi-journal-check me-2"></i>My Bookings</h5>
+          <a href="{{ url_for('user.my_bookings') }}" class="btn-outline-custom" style="font-size:0.82rem;">
+            View All →
+          </a>
+        </div>
+        {% if my_bookings %}
+          <div class="p-3">
+            {% for b in my_bookings %}
+            <div class="d-flex justify-content-between align-items-center mb-2 p-2 rounded"
+                 style="background:#f8f9fa; border:1px solid #e9ecef;">
+              <div>
+                <strong style="font-size:0.9rem; color:var(--primary-dark);">{{ b.trek.name }}</strong>
+                <div class="text-muted" style="font-size:0.78rem;">
+                  <i class="bi bi-calendar3 me-1"></i>{{ b.trek.start_date.strftime('%d %b %Y') }}
+                </div>
+              </div>
+              <span class="badge-status badge-booked">Booked</span>
+            </div>
+            {% endfor %}
+          </div>
+        {% else %}
+          <div class="text-center py-4 text-muted">
+            <i class="bi bi-journal-x" style="font-size:2rem;"></i>
+            <p class="mt-2">No active bookings.</p>
+            <a href="{{ url_for('user.browse_treks') }}" class="btn-primary-custom mt-1"
+               style="font-size:0.85rem;">Book a Trek</a>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+{% block title %}My Profile{% endblock %}
+{% block extra_css %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}" />
+{% endblock %}
+
+{% block content %}
+<div class="page-wrapper">
+  <h2 class="section-title mb-4"><i class="bi bi-person-circle me-2"></i>My Profile</h2>
+
+  <div class="row g-4">
+
+    <div class="col-md-6">
+      <div class="form-card" style="max-width:100%;">
+        <h5 class="fw-semibold mb-3" style="color:var(--primary-dark);">
+          <i class="bi bi-person me-2"></i>Personal Details
+        </h5>
+
+        <form method="POST" action="{{ url_for('user.profile') }}" novalidate>
+          <input type="hidden" name="action" value="update_profile" />
+
+          <div class="mb-3">
+            <label class="form-label" for="name">Full Name</label>
+            <input type="text" class="form-control" id="name" name="name"
+                   value="{{ current_user.name }}" required maxlength="100" />
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label">Email Address</label>
+            <input type="email" class="form-control" value="{{ current_user.email }}" disabled />
+            <div class="form-text">Email cannot be changed.</div>
+          </div>
+
+          <div class="mb-4">
+            <label class="form-label" for="phone">Phone Number</label>
+            <input type="tel" class="form-control" id="phone" name="phone"
+                   value="{{ current_user.phone or '' }}" maxlength="20" />
+          </div>
+
+          <button type="submit" class="btn-primary-custom">
+            <i class="bi bi-check-lg me-1"></i>Save Changes
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <div class="col-md-6">
+      <div class="form-card" style="max-width:100%;">
+        <h5 class="fw-semibold mb-3" style="color:var(--primary-dark);">
+          <i class="bi bi-lock me-2"></i>Change Password
+        </h5>
+
+        <form method="POST" action="{{ url_for('user.profile') }}" novalidate>
+          <input type="hidden" name="action" value="change_password" />
+
+          <div class="mb-3">
+            <label class="form-label" for="current_password">Current Password</label>
+            <input type="password" class="form-control" id="current_password"
+                   name="current_password" required autocomplete="current-password" />
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label" for="new_password">New Password</label>
+            <input type="password" class="form-control" id="new_password"
+                   name="new_password" required minlength="6" autocomplete="new-password" />
+          </div>
+
+          <div class="mb-4">
+            <label class="form-label" for="confirm_new_password">Confirm New Password</label>
+            <input type="password" class="form-control" id="confirm_new_password"
+                   name="confirm_new_password" required minlength="6" autocomplete="new-password" />
+          </div>
+
+          <button type="submit" class="btn-outline-custom">
+            <i class="bi bi-shield-lock me-1"></i>Change Password
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <div class="col-12">
+      <div class="table-card p-3">
+        <div class="d-flex gap-3 flex-wrap align-items-center">
+          <span><strong>Account Type:</strong>
+            <span class="badge-status badge-approved ms-1">Trekker</span>
+          </span>
+          <span><strong>Status:</strong>
+            <span class="badge-status ms-1 badge-{{ 'active' if current_user.status == 'active' else 'blacklisted' }}">
+              {{ current_user.status.title() }}
+            </span>
+          </span>
+          <span><strong>Member Since:</strong>
+            <span class="text-muted">{{ current_user.created_at.strftime('%d %B %Y') }}</span>
+          </span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+{% endblock %}

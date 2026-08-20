@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Edit Trek' if trek else 'Add New Trek' }}{% endblock %}
+{% block extra_css %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}" />
+{% endblock %}
+
+{% block content %}
+<div class="page-wrapper">
+  <div class="mb-3">
+    <a href="{{ url_for('admin.treks') }}" class="text-muted text-decoration-none" style="font-size:0.9rem;">
+      <i class="bi bi-arrow-left me-1"></i>Back to Treks
+    </a>
+  </div>
+
+  <div style="max-width:700px; margin:0 auto;">
+    <div class="form-card" style="max-width:100%;">
+      <h2>{{ 'Edit Trek' if trek else 'Add New Trek' }}</h2>
+
+      <form method="POST"
+            action="{{ url_for('admin.trek_edit', trek_id=trek.id) if trek else url_for('admin.trek_add') }}"
+            novalidate>
+
+        <div class="row g-3">
+
+          <div class="col-12">
+            <label class="form-label" for="name">Trek Name *</label>
+            <input type="text" class="form-control" id="name" name="name"
+                   value="{{ form.get('name', trek.name if trek else '') }}"
+                   required maxlength="150" placeholder="e.g. Everest Base Camp" />
+          </div>
+
+          <div class="col-md-6">
+            <label class="form-label" for="location">Location *</label>
+            <input type="text" class="form-control" id="location" name="location"
+                   value="{{ form.get('location', trek.location if trek else '') }}"
+                   required maxlength="150" placeholder="e.g. Nepal" />
+          </div>
+
+          <div class="col-md-6">
+            <label class="form-label" for="difficulty">Difficulty *</label>
+            <select class="form-select" id="difficulty" name="difficulty" required>
+              <option value="" disabled>— Select —</option>
+              {% for d in ['Easy', 'Moderate', 'Hard'] %}
+                <option value="{{ d }}"
+                  {% if form.get('difficulty', trek.difficulty if trek else '') == d %}selected{% endif %}>
+                  {{ d }}
+                </option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div class="col-md-4">
+            <label class="form-label" for="duration_days">Duration (days) *</label>
+            <input type="number" class="form-control" id="duration_days" name="duration_days"
+                   value="{{ form.get('duration_days', trek.duration_days if trek else '') }}"
+                   required min="1" max="365" />
+          </div>
+
+          <div class="col-md-4">
+            <label class="form-label" for="total_slots">Total Slots *</label>
+            <input type="number" class="form-control" id="total_slots" name="total_slots"
+                   value="{{ form.get('total_slots', trek.total_slots if trek else '') }}"
+                   required min="1" />
+          </div>
+
+          <div class="col-md-4">
+            <label class="form-label" for="staff_id">Assign Staff</label>
+            <select class="form-select" id="staff_id" name="staff_id">
+              <option value="">— None —</option>
+              {% for s in staff_list %}
+                <option value="{{ s.id }}"
+                  {% if (trek and trek.assigned_staff_id == s.id) or form.get('staff_id', '') == s.id|string %}selected{% endif %}>
+                  {{ s.name }}
+                </option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div class="col-md-6">
+            <label class="form-label" for="start_date">Start Date *</label>
+            <input type="date" class="form-control" id="start_date" name="start_date"
+                   value="{{ form.get('start_date', trek.start_date.isoformat() if trek else '') }}"
+                   required />
+          </div>
+
+          <div class="col-md-6">
+            <label class="form-label" for="end_date">End Date *</label>
+            <input type="date" class="form-control" id="end_date" name="end_date"
+                   value="{{ form.get('end_date', trek.end_date.isoformat() if trek else '') }}"
+                   required />
+          </div>
+
+          <div class="col-12">
+            <label class="form-label" for="description">Description</label>
+            <textarea class="form-control" id="description" name="description"
+                      rows="4" placeholder="Describe the trek route, highlights, and requirements…">{{ form.get('description', trek.description if trek else '') }}</textarea>
+          </div>
+
+        </div>
+
+        <div class="d-flex gap-2 mt-4">
+          <button type="submit" class="btn-primary-custom">
+            <i class="bi bi-check-lg me-1"></i>{{ 'Save Changes' if trek else 'Create Trek' }}
+          </button>
+          <a href="{{ url_for('admin.treks') }}" class="btn-outline-custom">Cancel</a>
+        </div>
+
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

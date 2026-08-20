@@ -1,0 +1,150 @@
+{% extends "base.html" %}
+{% block title %}Search{% endblock %}
+{% block extra_css %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}" />
+{% endblock %}
+
+{% block content %}
+<div class="page-wrapper">
+
+  <h2 class="section-title mb-4"><i class="bi bi-search me-2"></i>Search</h2>
+
+  <div class="table-card p-3 mb-4">
+    <form method="GET" action="{{ url_for('admin.search') }}" class="row g-2 align-items-end">
+      <div class="col-md-6">
+        <div class="search-bar mb-0">
+          <input type="text" name="q" value="{{ q }}" placeholder="Search by name, location, email or ID…" autofocus />
+          <button type="submit" class="btn-primary-custom"><i class="bi bi-search"></i></button>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <select name="type" class="form-select form-select-sm" onchange="this.form.submit()">
+          <option value="all"   {% if search_type == 'all'   %}selected{% endif %}>All (Treks, Staff, Users)</option>
+          <option value="trek"  {% if search_type == 'trek'  %}selected{% endif %}>Treks only</option>
+          <option value="staff" {% if search_type == 'staff' %}selected{% endif %}>Staff only</option>
+          <option value="user"  {% if search_type == 'user'  %}selected{% endif %}>Users only</option>
+        </select>
+      </div>
+    </form>
+  </div>
+
+  {% if q %}
+    {% set total = trek_results|length + staff_results|length + user_results|length %}
+    <p class="text-muted mb-3">Found <strong>{{ total }}</strong> result(s) for "<strong>{{ q }}</strong>"</p>
+
+    {% if trek_results %}
+      <div class="table-card mb-4">
+        <div class="table-header">
+          <h5><i class="bi bi-map me-2"></i>Treks ({{ trek_results|length }})</h5>
+        </div>
+        <div class="table-responsive">
+          <table class="table table-hover align-middle mb-0 admin-table">
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>Location</th>
+                <th>Difficulty</th>
+                <th>Status</th>
+                <th>Slots</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for t in trek_results %}
+              <tr>
+                <td class="fw-semibold">{{ t.name }}</td>
+                <td>{{ t.location }}</td>
+                <td><span class="badge-status badge-{{ t.difficulty.lower() }}">{{ t.difficulty }}</span></td>
+                <td><span class="badge-status badge-{{ t.status.lower() }}">{{ t.status }}</span></td>
+                <td>{{ t.available_slots }}/{{ t.total_slots }}</td>
+                <td>
+                  <a href="{{ url_for('admin.trek_detail', trek_id=t.id) }}" class="btn-outline-custom" style="font-size:0.8rem;">View</a>
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    {% endif %}
+
+    {% if staff_results %}
+      <div class="table-card mb-4">
+        <div class="table-header">
+          <h5><i class="bi bi-person-badge me-2"></i>Trek Staff ({{ staff_results|length }})</h5>
+        </div>
+        <div class="table-responsive">
+          <table class="table table-hover align-middle mb-0 admin-table">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Phone</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for s in staff_results %}
+              <tr>
+                <td class="text-muted" style="font-size:0.82rem;">{{ s.id }}</td>
+                <td class="fw-semibold">{{ s.name }}</td>
+                <td style="font-size:0.85rem;">{{ s.email }}</td>
+                <td style="font-size:0.85rem;">{{ s.phone or '—' }}</td>
+                <td><span class="badge-status badge-{{ s.status }}">{{ s.status.title() }}</span></td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    {% endif %}
+
+    {% if user_results %}
+      <div class="table-card mb-4">
+        <div class="table-header">
+          <h5><i class="bi bi-people me-2"></i>Trekkers ({{ user_results|length }})</h5>
+        </div>
+        <div class="table-responsive">
+          <table class="table table-hover align-middle mb-0 admin-table">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Phone</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for u in user_results %}
+              <tr>
+                <td class="text-muted" style="font-size:0.82rem;">{{ u.id }}</td>
+                <td class="fw-semibold">{{ u.name }}</td>
+                <td style="font-size:0.85rem;">{{ u.email }}</td>
+                <td style="font-size:0.85rem;">{{ u.phone or '—' }}</td>
+                <td><span class="badge-status badge-{{ 'active' if u.status == 'active' else 'blacklisted' }}">{{ u.status.title() }}</span></td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    {% endif %}
+
+    {% if total == 0 %}
+      <div class="text-center py-5 text-muted">
+        <i class="bi bi-search" style="font-size:2.5rem;"></i>
+        <p class="mt-2">No results found for "{{ q }}".</p>
+      </div>
+    {% endif %}
+
+  {% else %}
+    <div class="text-center py-5 text-muted">
+      <i class="bi bi-search" style="font-size:3rem; opacity:0.3;"></i>
+      <p class="mt-3">Enter a search query above to find treks, staff, or users.</p>
+    </div>
+  {% endif %}
+
+</div>
+{% endblock %}

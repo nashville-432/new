@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}My Treks{% endblock %}
+{% block extra_css %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}" />
+{% endblock %}
+
+{% block content %}
+<div class="page-wrapper">
+  <h2 class="section-title mb-4"><i class="bi bi-map me-2"></i>My Treks</h2>
+
+  <div class="table-card">
+    {% if treks %}
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+          <thead style="background:var(--light-green);">
+            <tr>
+              <th>Trek Name</th>
+              <th>Location</th>
+              <th>Difficulty</th>
+              <th>Duration</th>
+              <th>Participants</th>
+              <th>Slots</th>
+              <th>Start Date</th>
+              <th>Status</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for trek in treks %}
+            {% set booked = trek.bookings|selectattr('status','eq','Booked')|list|length %}
+            <tr>
+              <td class="fw-semibold">{{ trek.name }}</td>
+              <td>{{ trek.location }}</td>
+              <td><span class="badge-status badge-{{ trek.difficulty.lower() }}">{{ trek.difficulty }}</span></td>
+              <td>{{ trek.duration_days }}d</td>
+              <td>{{ booked }}</td>
+              <td>{{ trek.available_slots }}/{{ trek.total_slots }}</td>
+              <td style="font-size:0.85rem;">{{ trek.start_date.strftime('%d %b %Y') }}</td>
+              <td><span class="badge-status badge-{{ trek.status.lower() }}">{{ trek.status }}</span></td>
+              <td>
+                <a href="{{ url_for('staff.trek_detail', trek_id=trek.id) }}"
+                   class="btn-primary-custom" style="font-size:0.82rem; padding:0.3rem 0.8rem;">
+                  Manage
+                </a>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div class="text-center py-5 text-muted">
+        <i class="bi bi-map" style="font-size:2.5rem;"></i>
+        <p class="mt-2">No treks assigned yet.</p>
+      </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

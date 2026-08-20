@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block title %}Register{% endblock %}
+
+{% block content %}
+<div class="page-wrapper d-flex align-items-center justify-content-center" style="min-height: 80vh;">
+  <div class="form-card w-100">
+
+    <div class="text-center mb-4">
+      <h2 class="mt-2">Create Account</h2>
+      <p class="text-muted">Join us as a Trekker or Trek Staff</p>
+    </div>
+
+    <form method="POST" action="{{ url_for('auth.register') }}" novalidate>
+
+      <div class="mb-3">
+        <label class="form-label" for="role">I want to register as</label>
+        <select class="form-select" id="role" name="role" required>
+          <option value="" disabled selected>— Select Role —</option>
+          <option value="user"  {% if request.form.role == 'user'  %}selected{% endif %}>Trekker (User)</option>
+          <option value="staff" {% if request.form.role == 'staff' %}selected{% endif %}>Trek Staff / Guide</option>
+        </select>
+        <div class="form-text text-muted">
+          Staff registrations require admin approval before dashboard access.
+        </div>
+      </div>
+
+      <div class="mb-3">
+        <label class="form-label" for="name">Full Name</label>
+        <input type="text" class="form-control" id="name" name="name"
+               value="{{ request.form.name or '' }}"
+               placeholder="Your full name" required maxlength="100" />
+      </div>
+
+      <div class="mb-3">
+        <label class="form-label" for="email">Email Address</label>
+        <input type="email" class="form-control" id="email" name="email"
+               value="{{ request.form.email or '' }}"
+               placeholder="you@example.com" required autocomplete="email" />
+      </div>
+
+      <div class="mb-3">
+        <label class="form-label" for="phone">Phone Number <span class="text-muted">(optional)</span></label>
+        <input type="tel" class="form-control" id="phone" name="phone"
+               value="{{ request.form.phone or '' }}"
+               placeholder="+91 00000 00000" maxlength="20" />
+      </div>
+
+      <div class="mb-3">
+        <label class="form-label" for="password">Password</label>
+        <input type="password" class="form-control" id="password" name="password"
+               placeholder="Min. 6 characters" required minlength="6" autocomplete="new-password" />
+      </div>
+
+      <div class="mb-4">
+        <label class="form-label" for="confirm_password">Confirm Password</label>
+        <input type="password" class="form-control" id="confirm_password" name="confirm_password"
+               placeholder="Repeat your password" required minlength="6" autocomplete="new-password" />
+      </div>
+
+      <button type="submit" class="btn-primary-custom w-100">
+        <i class="bi bi-person-plus me-1"></i>Register
+      </button>
+
+    </form>
+
+    <p class="text-center text-muted mt-3 mb-0" style="font-size:0.9rem;">
+      Already have an account?
+      <a href="{{ url_for('auth.login') }}">Sign in here</a>
+    </p>
+
+  </div>
+</div>
+{% endblock %}

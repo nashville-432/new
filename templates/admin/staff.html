@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+{% block title %}Manage Staff{% endblock %}
+{% block extra_css %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}" />
+{% endblock %}
+
+{% block content %}
+<div class="page-wrapper">
+
+  <div class="d-flex align-items-center justify-content-between mb-4">
+    <h2 class="section-title mb-0"><i class="bi bi-person-badge me-2"></i>Trek Staff</h2>
+  </div>
+
+  <div class="table-card p-3 mb-4">
+    <form method="GET" action="{{ url_for('admin.staff') }}" class="search-bar mb-0">
+      <input type="hidden" name="tab" value="{{ active_tab }}" />
+      <input type="text" name="q" value="{{ q }}" placeholder="Search by name or email…" />
+      <button type="submit" class="btn-primary-custom"><i class="bi bi-search"></i></button>
+      {% if q %}
+        <a href="{{ url_for('admin.staff', tab=active_tab) }}" class="btn-outline-custom">Clear</a>
+      {% endif %}
+    </form>
+  </div>
+
+  <ul class="nav nav-tabs mb-3" id="staffTabs">
+    <li class="nav-item">
+      <a class="nav-link {% if active_tab == 'pending' %}active{% endif %}"
+         href="{{ url_for('admin.staff', tab='pending', q=q) }}">
+        Pending
+        {% if pending_staff %}
+          <span class="badge bg-warning text-dark">{{ pending_staff|length }}</span>
+        {% endif %}
+      </a>
+    </li>
+    <li class="nav-item">
+      <a class="nav-link {% if active_tab == 'approved' %}active{% endif %}"
+         href="{{ url_for('admin.staff', tab='approved', q=q) }}">
+        Approved <span class="badge bg-success">{{ approved_staff|length }}</span>
+      </a>
+    </li>
+    <li class="nav-item">
+      <a class="nav-link {% if active_tab == 'blacklisted' %}active{% endif %}"
+         href="{{ url_for('admin.staff', tab='blacklisted', q=q) }}">
+        Blacklisted <span class="badge bg-danger">{{ blacklisted_staff|length }}</span>
+      </a>
+    </li>
+  </ul>
+
+  <div class="table-card">
+    {% set staff_list = pending_staff if active_tab == 'pending' else (approved_staff if active_tab == 'approved' else blacklisted_staff) %}
+
+    {% if staff_list %}
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0 admin-table">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Name</th>
+              <th>Email</th>
+              <th>Phone</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for s in staff_list %}
+            <tr>
+              <td class="text-muted" style="font-size:0.82rem;">{{ s.id }}</td>
+              <td class="fw-semibold">{{ s.name }}</td>
+              <td style="font-size:0.85rem;">{{ s.email }}</td>
+              <td style="font-size:0.85rem;">{{ s.phone or '—' }}</td>
+              <td><span class="badge-status badge-{{ s.status }}">{{ s.status.title() }}</span></td>
+              <td>
+                <div class="d-flex gap-1 flex-wrap">
+                  {% if active_tab == 'pending' %}
+                    <form method="POST" action="{{ url_for('admin.staff_approve', staff_id=s.id) }}" class="d-inline">
+                      <button type="submit" class="btn btn-sm btn-success">Approve</button>
+                    </form>
+                    <form method="POST" action="{{ url_for('admin.staff_reject', staff_id=s.id) }}" class="d-inline"
+                          onsubmit="return confirm('Reject and remove this staff registration?')">
+                      <button type="submit" class="btn btn-sm btn-outline-danger">Reject</button>
+                    </form>
+                  {% elif active_tab == 'approved' %}
+                    <form method="POST" action="{{ url_for('admin.staff_blacklist', staff_id=s.id) }}" class="d-inline"
+                          onsubmit="return confirm('Blacklist {{ s.name }}?')">
+                      <button type="submit" class="btn btn-sm btn-outline-danger">Blacklist</button>
+                    </form>
+                  {% elif active_tab == 'blacklisted' %}
+                    <form method="POST" action="{{ url_for('admin.staff_reinstate', staff_id=s.id) }}" class="d-inline">
+                      <button type="submit" class="btn btn-sm btn-outline-success">Reinstate</button>
+                    </form>
+                  {% endif %}
+                </div>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div class="text-center py-5 text-muted">
+        <i class="bi bi-person-badge" style="font-size:2.5rem;"></i>
+        <p class="mt-2">No {{ active_tab }} staff members found.</p>
+      </div>
+    {% endif %}
+  </div>
+
+</div>
+{% endblock %}

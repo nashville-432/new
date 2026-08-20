@@ -1,0 +1,163 @@
+{% extends "base.html" %}
+
+{% block title %}Home{% endblock %}
+
+{% block content %}
+
+<!-- ── Hero Section ─────────────────────────────────────── -->
+<section class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-content">
+    <h1><i class="bi bi-compass me-2"></i>CairnConnect</h1>
+    <p>
+      A web application for discovering, organising, and managing trekking adventures.
+      Open for trekking enthusiasts looking for their next expedition,
+      and for organisors ready to guide others through the mountains.
+    </p>
+    <div class="hero-ctas">
+      <a href="{{ url_for('auth.login') }}" class="btn-hero-primary">
+        <i class="bi bi-box-arrow-in-right me-1"></i>Sign In
+      </a>
+      <a href="{{ url_for('auth.register') }}" class="btn-hero-outline">
+        <i class="bi bi-person-plus me-1"></i>Sign Up
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- ── Live Stats ────────────────────────────────────────── -->
+<section class="landing-stats">
+  <div class="container">
+    <div class="text-center mb-4">
+      <h2 class="fw-bold" style="color: var(--primary-dark);">By the Numbers</h2>
+      <p class="text-muted">Growing every day with trekkers and organisers across the platform</p>
+    </div>
+    <div class="row justify-content-center g-4">
+      <div class="col-6 col-md-3">
+        <div class="stat-item">
+          <div class="big-number">{{ total_treks }}</div>
+          <div class="stat-desc"><i class="bi bi-map me-1"></i>Total Treks</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="stat-item">
+          <div class="big-number">{{ open_treks }}</div>
+          <div class="stat-desc"><i class="bi bi-door-open me-1"></i>Open Now</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="stat-item">
+          <div class="big-number">{{ total_users }}</div>
+          <div class="stat-desc"><i class="bi bi-people me-1"></i>Trekkers</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="stat-item">
+          <div class="big-number">{{ total_bookings }}</div>
+          <div class="stat-desc"><i class="bi bi-journal-check me-1"></i>Bookings Made</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── Roles Section ─────────────────────────────────────── -->
+<section class="roles-section">
+  <div class="container">
+    <div class="text-center mb-5">
+      <h2 class="fw-bold" style="color: var(--primary-dark);">Who Is This For?</h2>
+      <p class="text-muted">Two roles, one seamless platform</p>
+    </div>
+    <div class="row g-4 justify-content-center">
+
+      <div class="col-md-4">
+        <div class="role-card">
+          <div class="role-icon"></div>
+          <h4>Trek Enthusiasts</h4>
+          <p>
+            Browse hundreds of treks by difficulty and location. Book your spot, track your bookings,
+            and build a history of adventures — all in one place.
+          </p>
+          <a href="{{ url_for('auth.register') }}" class="btn-primary-custom">
+            <i class="bi bi-person-plus me-1"></i>Register as Trekker
+          </a>
+        </div>
+      </div>
+
+      <div class="col-md-4">
+        <div class="role-card">
+          <div class="role-icon"></div>
+          <h4>Trek Staff & Guides</h4>
+          <p>
+            Register as a trek guide or organiser. Once approved by admin, manage your assigned treks,
+            update slot availability, and track your participants.
+          </p>
+          <a href="{{ url_for('auth.register') }}" class="btn-primary-custom">
+            <i class="bi bi-person-badge me-1"></i>Register as Staff
+          </a>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ── Features Section ──────────────────────────────────── -->
+<section class="features-section">
+  <div class="container">
+    <div class="text-center mb-5">
+      <h2 class="fw-bold" style="color: var(--primary-dark);">Everything You Need</h2>
+      <p class="text-muted">Built for adventure, designed for simplicity</p>
+    </div>
+    <div class="row g-4">
+      <div class="col-md-6">
+        <div class="feature-item">
+          <div class="feature-icon">📋</div>
+          <div>
+            <h5 class="fw-semibold mb-1">Smart Booking System</h5>
+            <p class="text-muted mb-0">Overbooking prevention built in. Available slots update in real time as trekkers book and cancel.</p>
+          </div>
+        </div>
+        <div class="feature-item">
+          <div class="feature-icon">🔒</div>
+          <div>
+            <h5 class="fw-semibold mb-1">Role-Based Access</h5>
+            <p class="text-muted mb-0">Every action is permission-controlled. Admins, staff, and trekkers each get exactly what they need.</p>
+          </div>
+        </div>
+        <div class="feature-item">
+          <div class="feature-icon">🗺️</div>
+          <div>
+            <h5 class="fw-semibold mb-1">Trek Lifecycle Management</h5>
+            <p class="text-muted mb-0">From Pending to Completed, every trek status is tracked and controlled with clear ownership.</p>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-6">
+        <div class="feature-item">
+          <div class="feature-icon">🔍</div>
+          <div>
+            <h5 class="fw-semibold mb-1">Search & Filter</h5>
+            <p class="text-muted mb-0">Find the right trek by difficulty, location, or name. Admins can search across users, staff, and treks.</p>
+          </div>
+        </div>
+        <div class="feature-item">
+          <div class="feature-icon">📊</div>
+          <div>
+            <h5 class="fw-semibold mb-1">Booking History</h5>
+            <p class="text-muted mb-0">Complete historical records for every trekker and every trek. Never lose track of your adventures.</p>
+          </div>
+        </div>
+        <div class="feature-item">
+          <div class="feature-icon">👥</div>
+          <div>
+            <h5 class="fw-semibold mb-1">Staff Approval Workflow</h5>
+            <p class="text-muted mb-0">Trek guides register and await admin approval — keeping quality control in the right hands.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+{% endblock %}

@@ -1,0 +1,140 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard{% endblock %}
+{% block extra_css %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}" />
+{% endblock %}
+
+{% block content %}
+<div class="page-wrapper">
+
+  {% if current_user.is_blacklisted() %}
+    <div class="suspended-banner">
+      <i class="bi bi-exclamation-triangle-fill me-2"></i>
+      Your account has been suspended. Some features may be restricted. Contact support for assistance.
+    </div>
+  {% endif %}
+
+  <div class="d-flex align-items-center justify-content-between mb-4">
+    <h2 class="section-title mb-0">Admin Dashboard</h2>
+    <span class="text-muted" style="font-size:0.85rem;">
+      <i class="bi bi-calendar3 me-1"></i>
+      {% set today = namespace() %}
+      Welcome back, <strong>{{ current_user.name }}</strong>
+    </span>
+  </div>
+
+  <div class="row g-3 mb-4">
+    <div class="col-6 col-md-3">
+      <div class="stat-card">
+        <div class="stat-icon admin-blue"><i class="bi bi-map"></i></div>
+        <div class="stat-info">
+          <div class="stat-number">{{ total_treks }}</div>
+          <div class="stat-label">Total Treks</div>
+        </div>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="stat-card">
+        <div class="stat-icon admin-green"><i class="bi bi-people"></i></div>
+        <div class="stat-info">
+          <div class="stat-number">{{ total_users }}</div>
+          <div class="stat-label">Registered Users</div>
+        </div>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="stat-card">
+        <div class="stat-icon admin-orange"><i class="bi bi-person-badge"></i></div>
+        <div class="stat-info">
+          <div class="stat-number">{{ total_staff }}</div>
+          <div class="stat-label">
+            Trek Staff
+            {% if pending_staff > 0 %}
+              <span class="badge bg-warning text-dark ms-1">{{ pending_staff }} pending</span>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="stat-card">
+        <div class="stat-icon admin-red"><i class="bi bi-journal-check"></i></div>
+        <div class="stat-info">
+          <div class="stat-number">{{ total_bookings }}</div>
+          <div class="stat-label">Total Bookings</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-3 mb-4">
+    <div class="col-12">
+      <div class="table-card p-3">
+        <h6 class="fw-semibold mb-3" style="color:var(--primary-dark);">
+          <i class="bi bi-lightning me-1"></i>Quick Actions
+        </h6>
+        <div class="d-flex flex-wrap gap-2">
+          <a href="{{ url_for('admin.trek_add') }}" class="btn-primary-custom">
+            <i class="bi bi-plus-circle me-1"></i>Add New Trek
+          </a>
+          <a href="{{ url_for('admin.staff', tab='pending') }}" class="btn-outline-custom">
+            <i class="bi bi-person-check me-1"></i>Review Staff Requests
+            {% if pending_staff > 0 %}
+              <span class="badge bg-warning text-dark ms-1">{{ pending_staff }}</span>
+            {% endif %}
+          </a>
+          <a href="{{ url_for('admin.treks') }}?status=Pending" class="btn-outline-custom">
+            <i class="bi bi-hourglass me-1"></i>Pending Treks
+          </a>
+          <a href="{{ url_for('admin.search') }}" class="btn-outline-custom">
+            <i class="bi bi-search me-1"></i>Search
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="table-card">
+    <div class="table-header">
+      <h5><i class="bi bi-clock-history me-2"></i>Recent Bookings</h5>
+      <a href="{{ url_for('admin.bookings') }}" class="btn-outline-custom" style="font-size:0.82rem;">
+        View All →
+      </a>
+    </div>
+    {% if recent_bookings %}
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0 admin-table">
+          <thead>
+            <tr>
+              <th>Booking ID</th>
+              <th>User</th>
+              <th>Trek</th>
+              <th>Booking Date</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for b in recent_bookings %}
+            <tr>
+              <td class="text-muted" style="font-size:0.85rem;">#{{ b.id }}</td>
+              <td>{{ b.user.name }}</td>
+              <td>{{ b.trek.name }}</td>
+              <td style="font-size:0.85rem;">{{ b.booking_date.strftime('%d %b %Y') }}</td>
+              <td>
+                <span class="badge-status badge-{{ b.status.lower() }}">{{ b.status }}</span>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div class="text-center py-4 text-muted">
+        <i class="bi bi-journal-x" style="font-size:2rem;"></i>
+        <p class="mt-2">No bookings yet.</p>
+      </div>
+    {% endif %}
+  </div>
+
+</div>
+{% endblock %}

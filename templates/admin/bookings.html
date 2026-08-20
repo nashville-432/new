@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+{% block title %}All Bookings{% endblock %}
+{% block extra_css %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}" />
+{% endblock %}
+
+{% block content %}
+<div class="page-wrapper">
+
+  <div class="d-flex align-items-center justify-content-between mb-4">
+    <h2 class="section-title mb-0"><i class="bi bi-journal-check me-2"></i>All Bookings</h2>
+    <span class="text-muted" style="font-size:0.85rem;">{{ bookings|length }} result(s)</span>
+  </div>
+
+  <div class="table-card p-3 mb-4">
+    <form method="GET" action="{{ url_for('admin.bookings') }}" class="row g-2 align-items-end">
+      <div class="col-md-6">
+        <div class="search-bar mb-0">
+          <input type="text" name="q" value="{{ q }}" placeholder="Search by user name or trek name…" />
+          <button type="submit" class="btn-primary-custom"><i class="bi bi-search"></i></button>
+        </div>
+      </div>
+      <div class="col-md-3">
+        <select name="status" class="form-select form-select-sm" onchange="this.form.submit()">
+          <option value="">All Statuses</option>
+          {% for s in ['Booked', 'Cancelled', 'Completed'] %}
+            <option value="{{ s }}" {% if selected_status == s %}selected{% endif %}>{{ s }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      {% if q or selected_status %}
+        <div class="col-md-2">
+          <a href="{{ url_for('admin.bookings') }}" class="btn-outline-custom d-block text-center">Clear</a>
+        </div>
+      {% endif %}
+    </form>
+  </div>
+
+  <div class="table-card">
+    {% if bookings %}
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0 admin-table">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>User</th>
+              <th>Trek</th>
+              <th>Booking Date</th>
+              <th>Trek Start</th>
+              <th>Status</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for b in bookings %}
+            <tr>
+              <td class="text-muted" style="font-size:0.82rem;">#{{ b.id }}</td>
+              <td>{{ b.user.name }}<br><small class="text-muted">{{ b.user.email }}</small></td>
+              <td>
+                <a href="{{ url_for('admin.trek_detail', trek_id=b.trek.id) }}"
+                   class="text-decoration-none fw-semibold" style="color:var(--primary-dark);">
+                  {{ b.trek.name }}
+                </a>
+                <br><small class="text-muted">{{ b.trek.location }}</small>
+              </td>
+              <td style="font-size:0.85rem;">{{ b.booking_date.strftime('%d %b %Y') }}</td>
+              <td style="font-size:0.85rem;">{{ b.trek.start_date.strftime('%d %b %Y') }}</td>
+              <td><span class="badge-status badge-{{ b.status.lower() }}">{{ b.status }}</span></td>
+              <td>
+                {% if b.status == 'Booked' %}
+                  <form method="POST" action="{{ url_for('admin.booking_cancel', booking_id=b.id) }}"
+                        class="d-inline"
+                        onsubmit="return confirm('Cancel this booking?')">
+                    <button type="submit" class="btn btn-sm btn-outline-danger">Cancel</button>
+                  </form>
+                {% else %}
+                  <span class="text-muted" style="font-size:0.82rem;">—</span>
+                {% endif %}
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div class="text-center py-5 text-muted">
+        <i class="bi bi-journal-x" style="font-size:2.5rem;"></i>
+        <p class="mt-2">No bookings found.</p>
+      </div>
+    {% endif %}
+  </div>
+
+</div>
+{% endblock %}

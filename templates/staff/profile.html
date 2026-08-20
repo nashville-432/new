@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}My Profile{% endblock %}
+{% block extra_css %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}" />
+{% endblock %}
+
+{% block content %}
+<div class="page-wrapper d-flex justify-content-center" style="min-height:70vh; align-items:flex-start; padding-top:2rem;">
+  <div class="form-card w-100">
+    <h2><i class="bi bi-person-circle me-2"></i>My Profile</h2>
+
+    <div class="mb-3 p-2 rounded" style="background:var(--light-green);">
+      <span class="badge-status badge-approved me-2">Trek Staff</span>
+      <span class="text-muted" style="font-size:0.85rem;">Status: {{ current_user.status.title() }}</span>
+    </div>
+
+    <form method="POST" action="{{ url_for('staff.profile') }}" novalidate>
+      <div class="mb-3">
+        <label class="form-label" for="name">Full Name</label>
+        <input type="text" class="form-control" id="name" name="name"
+               value="{{ current_user.name }}" required maxlength="100" />
+      </div>
+      <div class="mb-3">
+        <label class="form-label">Email Address</label>
+        <input type="email" class="form-control" value="{{ current_user.email }}" disabled />
+        <div class="form-text">Email cannot be changed.</div>
+      </div>
+      <div class="mb-4">
+        <label class="form-label" for="phone">Phone Number</label>
+        <input type="tel" class="form-control" id="phone" name="phone"
+               value="{{ current_user.phone or '' }}" maxlength="20" />
+      </div>
+      <button type="submit" class="btn-primary-custom">
+        <i class="bi bi-check-lg me-1"></i>Save Changes
+      </button>
+    </form>
+  </div>
+</div>
+{% endblock %}

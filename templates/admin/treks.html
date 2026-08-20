@@ -1,0 +1,121 @@
+{% extends "base.html" %}
+{% block title %}Manage Treks{% endblock %}
+{% block extra_css %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}" />
+{% endblock %}
+
+{% block content %}
+<div class="page-wrapper">
+
+  <div class="d-flex align-items-center justify-content-between mb-4">
+    <h2 class="section-title mb-0"><i class="bi bi-map me-2"></i>Treks</h2>
+    <a href="{{ url_for('admin.trek_add') }}" class="btn-primary-custom">
+      <i class="bi bi-plus-circle me-1"></i>Add New Trek
+    </a>
+  </div>
+
+  <div class="table-card p-3 mb-4">
+    <form method="GET" action="{{ url_for('admin.treks') }}" class="row g-2 align-items-end">
+      <div class="col-md-6">
+        <div class="search-bar mb-0">
+          <input type="text" name="q" value="{{ q }}" placeholder="Search by trek name or location…" />
+          <button type="submit" class="btn-primary-custom">
+            <i class="bi bi-search"></i>
+          </button>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <select name="status" class="form-select form-select-sm" onchange="this.form.submit()">
+          <option value="">All Statuses</option>
+          {% for s in statuses %}
+            <option value="{{ s }}" {% if selected_status == s %}selected{% endif %}>{{ s }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      {% if q or selected_status %}
+        <div class="col-md-2">
+          <a href="{{ url_for('admin.treks') }}" class="btn-outline-custom d-block text-center">
+            Clear
+          </a>
+        </div>
+      {% endif %}
+    </form>
+  </div>
+
+  <div class="table-card">
+    {% if treks %}
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0 admin-table">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Trek Name</th>
+              <th>Location</th>
+              <th>Difficulty</th>
+              <th>Slots</th>
+              <th>Start Date</th>
+              <th>Assigned Staff</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for trek in treks %}
+            <tr>
+              <td class="text-muted" style="font-size:0.82rem;">{{ trek.id }}</td>
+              <td>
+                <a href="{{ url_for('admin.trek_detail', trek_id=trek.id) }}"
+                   class="fw-semibold text-decoration-none" style="color:var(--primary-dark);">
+                  {{ trek.name }}
+                </a>
+              </td>
+              <td>{{ trek.location }}</td>
+              <td><span class="badge-status badge-{{ trek.difficulty.lower() }}">{{ trek.difficulty }}</span></td>
+              <td>{{ trek.available_slots }} / {{ trek.total_slots }}</td>
+              <td style="font-size:0.85rem;">{{ trek.start_date.strftime('%d %b %Y') }}</td>
+              <td>
+                {% if trek.assigned_staff %}
+                  {{ trek.assigned_staff.name }}
+                {% else %}
+                  <span class="text-muted">—</span>
+                {% endif %}
+              </td>
+              <td><span class="badge-status badge-{{ trek.status.lower() }}">{{ trek.status }}</span></td>
+              <td>
+                <div class="d-flex gap-1 flex-wrap">
+                  {% if trek.status == 'Pending' %}
+                    <form method="POST" action="{{ url_for('admin.trek_approve', trek_id=trek.id) }}" class="d-inline">
+                      <button type="submit" class="btn btn-sm btn-success" title="Approve">
+                        <i class="bi bi-check-lg"></i>
+                      </button>
+                    </form>
+                  {% endif %}
+                  <a href="{{ url_for('admin.trek_edit', trek_id=trek.id) }}"
+                     class="btn btn-sm btn-outline-secondary" title="Edit">
+                    <i class="bi bi-pencil"></i>
+                  </a>
+                  <form method="POST" action="{{ url_for('admin.trek_delete', trek_id=trek.id) }}"
+                        class="d-inline"
+                        onsubmit="return confirm('Delete trek {{ trek.name }}? All bookings will be cancelled.')">
+                    <button type="submit" class="btn btn-sm btn-outline-danger" title="Delete">
+                      <i class="bi bi-trash"></i>
+                    </button>
+                  </form>
+                </div>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div class="text-center py-5 text-muted">
+        <i class="bi bi-map" style="font-size:2.5rem;"></i>
+        <p class="mt-2">No treks found{% if q %} matching "{{ q }}"{% endif %}.</p>
+        <a href="{{ url_for('admin.trek_add') }}" class="btn-primary-custom mt-2">Add First Trek</a>
+      </div>
+    {% endif %}
+  </div>
+
+</div>
+{% endblock %}

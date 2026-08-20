@@ -1,0 +1,127 @@
+{% extends "base.html" %}
+{% block title %}Manage: {{ trek.name }}{% endblock %}
+{% block extra_css %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}" />
+{% endblock %}
+
+{% block content %}
+<div class="page-wrapper">
+  <div class="mb-3">
+    <a href="{{ url_for('staff.dashboard') }}" class="text-muted text-decoration-none" style="font-size:0.9rem;">
+      <i class="bi bi-arrow-left me-1"></i>Back to Dashboard
+    </a>
+  </div>
+
+  <div class="row g-4">
+
+    <div class="col-md-5">
+      <div class="table-card p-4">
+        <div class="d-flex justify-content-between align-items-start mb-3">
+          <h3 class="fw-bold mb-0" style="color:var(--primary-dark);">{{ trek.name }}</h3>
+          <span class="badge-status badge-{{ trek.status.lower() }}">{{ trek.status }}</span>
+        </div>
+
+        <table class="table table-borderless table-sm mb-0">
+          <tr><td class="text-muted" style="width:45%">Location</td><td><strong>{{ trek.location }}</strong></td></tr>
+          <tr><td class="text-muted">Difficulty</td>
+              <td><span class="badge-status badge-{{ trek.difficulty.lower() }}">{{ trek.difficulty }}</span></td></tr>
+          <tr><td class="text-muted">Duration</td><td>{{ trek.duration_days }} days</td></tr>
+          <tr><td class="text-muted">Total Slots</td><td>{{ trek.total_slots }}</td></tr>
+          <tr><td class="text-muted">Available Slots</td>
+              <td><strong>{{ trek.available_slots }}</strong></td></tr>
+          <tr><td class="text-muted">Start Date</td><td>{{ trek.start_date.strftime('%d %b %Y') }}</td></tr>
+          <tr><td class="text-muted">End Date</td><td>{{ trek.end_date.strftime('%d %b %Y') }}</td></tr>
+        </table>
+
+        {% if trek.description %}
+          <hr />
+          <p class="text-muted" style="font-size:0.9rem;">{{ trek.description }}</p>
+        {% endif %}
+
+        <hr />
+
+        <h6 class="fw-semibold mb-2">Update Available Slots</h6>
+        <form method="POST" action="{{ url_for('staff.trek_detail', trek_id=trek.id) }}"
+              class="d-flex gap-2 align-items-center mb-3">
+          <input type="hidden" name="action" value="update_slots" />
+          <input type="number" class="form-control form-control-sm"
+                 name="available_slots"
+                 value="{{ trek.available_slots }}"
+                 min="0" max="{{ trek.total_slots }}"
+                 style="max-width:100px;" required />
+          <button type="submit" class="btn btn-sm btn-success">Update</button>
+        </form>
+
+        {% set transitions = {
+          'Approved': [('Open', 'Open for Booking')],
+          'Open':     [('Closed', 'Close Trek')],
+          'Closed':   [('Completed', 'Mark Completed')]
+        } %}
+
+        {% if trek.status in transitions %}
+          <h6 class="fw-semibold mb-2">Update Trek Status</h6>
+          <div class="d-flex gap-2 flex-wrap">
+            {% for new_status, label in transitions[trek.status] %}
+              <form method="POST" action="{{ url_for('staff.trek_detail', trek_id=trek.id) }}"
+                    class="d-inline"
+                    onsubmit="return confirm('Change status to {{ new_status }}?')">
+                <input type="hidden" name="action" value="update_status" />
+                <input type="hidden" name="status" value="{{ new_status }}" />
+                <button type="submit" class="btn btn-sm btn-outline-primary">
+                  <i class="bi bi-arrow-right me-1"></i>{{ label }}
+                </button>
+              </form>
+            {% endfor %}
+          </div>
+        {% endif %}
+
+      </div>
+    </div>
+
+    <div class="col-md-7">
+      <div class="table-card">
+        <div class="table-header">
+          <h5>
+            <i class="bi bi-people me-2"></i>
+            Participants
+            <span class="badge bg-secondary ms-1">{{ active_bookings|length }} active</span>
+          </h5>
+          <a href="{{ url_for('staff.participants', trek_id=trek.id) }}"
+             class="btn-outline-custom" style="font-size:0.82rem;">Full List</a>
+        </div>
+
+        {% if bookings %}
+          <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+              <thead style="background:var(--light-green);">
+                <tr>
+                  <th>Name</th>
+                  <th>Email</th>
+                  <th>Booking Date</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for b in bookings %}
+                <tr>
+                  <td class="fw-semibold">{{ b.user.name }}</td>
+                  <td style="font-size:0.82rem;">{{ b.user.email }}</td>
+                  <td style="font-size:0.82rem;">{{ b.booking_date.strftime('%d %b %Y') }}</td>
+                  <td><span class="badge-status badge-{{ b.status.lower() }}">{{ b.status }}</span></td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        {% else %}
+          <div class="text-center py-4 text-muted">
+            <i class="bi bi-people" style="font-size:2rem;"></i>
+            <p class="mt-2">No participants yet.</p>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+
+  </div>
+</div>
+{% endblock %}

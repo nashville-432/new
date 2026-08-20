@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+{% block title %}Staff Dashboard{% endblock %}
+{% block extra_css %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}" />
+{% endblock %}
+
+{% block content %}
+<div class="page-wrapper">
+
+  {% if current_user.is_blacklisted() %}
+    <div class="suspended-banner">
+      <i class="bi bi-exclamation-triangle-fill me-2"></i>
+      Your account has been suspended. Contact the administrator for assistance.
+    </div>
+  {% endif %}
+
+  <div class="d-flex align-items-center justify-content-between mb-4">
+    <h2 class="section-title mb-0">My Dashboard</h2>
+    <span class="text-muted" style="font-size:0.85rem;">
+      Welcome back, <strong>{{ current_user.name }}</strong>
+    </span>
+  </div>
+
+  <div class="row g-3 mb-4">
+    <div class="col-6 col-md-4">
+      <div class="stat-card">
+        <div class="stat-icon staff-green"><i class="bi bi-map"></i></div>
+        <div class="stat-info">
+          <div class="stat-number">{{ assigned_treks|length }}</div>
+          <div class="stat-label">Assigned Treks</div>
+        </div>
+      </div>
+    </div>
+    <div class="col-6 col-md-4">
+      <div class="stat-card">
+        <div class="stat-icon staff-blue"><i class="bi bi-people"></i></div>
+        <div class="stat-info">
+          <div class="stat-number">{{ total_participants }}</div>
+          <div class="stat-label">Total Participants</div>
+        </div>
+      </div>
+    </div>
+    <div class="col-6 col-md-4">
+      <div class="stat-card">
+        <div class="stat-icon staff-orange"><i class="bi bi-door-open"></i></div>
+        <div class="stat-info">
+          <div class="stat-number">{{ open_treks }}</div>
+          <div class="stat-label">Open Treks</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="table-card">
+    <div class="table-header">
+      <h5><i class="bi bi-map me-2"></i>My Assigned Treks</h5>
+      <a href="{{ url_for('staff.my_treks') }}" class="btn-outline-custom" style="font-size:0.82rem;">
+        View All →
+      </a>
+    </div>
+
+    {% if assigned_treks %}
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+          <thead>
+            <tr style="background:var(--light-green);">
+              <th>Trek Name</th>
+              <th>Location</th>
+              <th>Participants</th>
+              <th>Slots</th>
+              <th>Start Date</th>
+              <th>Status</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for trek in assigned_treks %}
+            {% set booked_count = trek.bookings|selectattr('status','eq','Booked')|list|length %}
+            <tr>
+              <td class="fw-semibold">{{ trek.name }}</td>
+              <td>{{ trek.location }}</td>
+              <td>{{ booked_count }}</td>
+              <td>{{ trek.available_slots }} / {{ trek.total_slots }}</td>
+              <td style="font-size:0.85rem;">{{ trek.start_date.strftime('%d %b %Y') }}</td>
+              <td><span class="badge-status badge-{{ trek.status.lower() }}">{{ trek.status }}</span></td>
+              <td>
+                <a href="{{ url_for('staff.trek_detail', trek_id=trek.id) }}"
+                   class="btn-primary-custom" style="font-size:0.82rem; padding:0.3rem 0.8rem;">
+                  Manage
+                </a>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div class="text-center py-5 text-muted">
+        <i class="bi bi-map" style="font-size:2.5rem;"></i>
+        <p class="mt-2">No treks assigned to you yet. Check back after the admin assigns you to a trek.</p>
+      </div>
+    {% endif %}
+  </div>
+
+</div>
+{% endblock %}
